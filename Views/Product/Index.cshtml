@@ -1,0 +1,740 @@
+﻿@model List<Product>
+@{
+    ViewData["Title"] = "Products";
+}
+
+@section Styles {
+    <style>
+        .page-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: #0d0d0d;
+        }
+
+            .page-bg::before {
+                content: '';
+                position: absolute;
+                top: -20%;
+                right: -10%;
+                width: 55vw;
+                height: 55vw;
+                background: radial-gradient(ellipse, rgba(201,169,110,0.06) 0%, transparent 65%);
+            }
+
+        .grid-lines {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: linear-gradient(rgba(201,169,110,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(201,169,110,0.02) 1px, transparent 1px);
+            background-size: 70px 70px;
+        }
+
+        .page-header {
+            padding: 60px 80px 40px;
+            border-bottom: 1px solid rgba(201,169,110,0.1);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .page-eyebrow {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .page-eyebrow::before {
+                content: '';
+                width: 20px;
+                height: 1px;
+                background: var(--gold);
+            }
+
+        .page-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 4vw, 54px);
+            font-weight: 300;
+            color: var(--text);
+            line-height: 1.1;
+        }
+
+            .page-title em {
+                font-style: italic;
+                color: var(--gold);
+            }
+
+        .page-count {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .toolbar {
+            padding: 24px 80px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid rgba(201,169,110,0.08);
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            max-width: 360px;
+        }
+
+            .search-wrap i {
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--muted);
+                font-size: 13px;
+                pointer-events: none;
+            }
+
+        .search-input {
+            width: 100%;
+            background: var(--dark2);
+            border: 1px solid rgba(201,169,110,0.12);
+            border-radius: 10px;
+            padding: 10px 14px 10px 38px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+            .search-input::placeholder {
+                color: var(--muted);
+            }
+
+            .search-input:focus {
+                border-color: rgba(201,169,110,0.4);
+                box-shadow: 0 0 0 3px rgba(201,169,110,0.06);
+            }
+
+        .filter-select {
+            background: var(--dark2);
+            border: 1px solid rgba(201,169,110,0.12);
+            border-radius: 10px;
+            padding: 10px 36px 10px 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7062' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            transition: border-color 0.2s;
+        }
+
+            .filter-select:focus {
+                border-color: rgba(201,169,110,0.4);
+            }
+
+        .toolbar-spacer {
+            flex: 1;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: var(--dark2);
+            border: 1px solid rgba(201,169,110,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .view-btn {
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+            .view-btn.active {
+                background: rgba(201,169,110,0.15);
+                color: var(--gold);
+            }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--gold), #a07840);
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: #0d0d0d;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+
+            .btn-add:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 6px 20px rgba(201,169,110,0.3);
+                color: #0d0d0d;
+            }
+
+        .products-wrap {
+            padding: 40px 80px 80px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+            .products-grid.list-view {
+                grid-template-columns: 1fr;
+            }
+
+        .product-card {
+            background: var(--dark2);
+            border: 1px solid rgba(201,169,110,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+            .product-card:hover {
+                border-color: rgba(201,169,110,0.22);
+                transform: translateY(-5px);
+                box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+            }
+
+            .product-card.list-view {
+                flex-direction: row;
+            }
+
+        .card-image {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+            background: var(--dark3);
+            flex-shrink: 0;
+        }
+
+        .product-card.list-view .card-image {
+            width: 220px;
+            height: auto;
+            min-height: 160px;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .product-card:hover .card-image img {
+            transform: scale(1.06);
+        }
+
+        .card-image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            font-size: 48px;
+            color: rgba(201,169,110,0.2);
+        }
+
+        .card-badges {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-low {
+            background: rgba(224,112,112,0.15);
+            color: #e07070;
+            border: 1px solid rgba(224,112,112,0.2);
+        }
+
+        .badge-out {
+            background: rgba(122,112,98,0.15);
+            color: var(--muted);
+            border: 1px solid rgba(122,112,98,0.2);
+        }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(13,13,13,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .product-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .overlay-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            transition: transform 0.2s;
+            text-decoration: none;
+        }
+
+            .overlay-btn:hover {
+                transform: scale(1.1);
+            }
+
+        .overlay-btn-view {
+            background: rgba(201,169,110,0.9);
+            color: #0d0d0d;
+        }
+
+        .overlay-btn-edit {
+            background: rgba(30,30,30,0.9);
+            color: var(--text);
+            border: 1px solid rgba(201,169,110,0.2);
+        }
+
+        .overlay-btn-del {
+            background: rgba(224,112,112,0.2);
+            color: #e07070;
+            border: 1px solid rgba(224,112,112,0.3);
+        }
+
+        .card-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-category {
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .card-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .card-desc {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+            font-weight: 400;
+            color: var(--gold-light);
+        }
+
+            .card-price span {
+                font-size: 13px;
+                color: var(--muted);
+                font-family: 'DM Sans', sans-serif;
+                font-weight: 300;
+            }
+
+        .card-stock {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+            .card-stock.low {
+                color: #e07070;
+            }
+
+        .btn-cart {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            background: linear-gradient(135deg, var(--gold), #a07840);
+            border: none;
+            border-radius: 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            color: #0d0d0d;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+            .btn-cart:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 14px rgba(201,169,110,0.35);
+                color: #0d0d0d;
+            }
+
+            .btn-cart.out-of-stock {
+                background: var(--dark3);
+                color: var(--muted);
+                pointer-events: none;
+                border: 1px solid rgba(201,169,110,0.1);
+            }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(201,169,110,0.07);
+        }
+
+        .btn-edit {
+            flex: 1;
+            padding: 7px;
+            background: transparent;
+            border: 1px solid rgba(201,169,110,0.15);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+            .btn-edit:hover {
+                border-color: rgba(201,169,110,0.35);
+                color: var(--gold);
+            }
+
+        .btn-delete {
+            flex: 1;
+            padding: 7px;
+            background: transparent;
+            border: 1px solid rgba(224,112,112,0.15);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+            .btn-delete:hover {
+                border-color: rgba(224,112,112,0.4);
+                color: #e07070;
+                background: rgba(224,112,112,0.06);
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 100px 40px;
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .empty-sub {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        @@media (max-width: 1024px) {
+            .page-header, .toolbar, .products-wrap {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+        }
+
+        @@media (max-width: 640px) {
+            .page-header, .toolbar, .products-wrap {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .toolbar {
+                flex-wrap: wrap;
+            }
+
+            .search-wrap {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+}
+
+<div class="page-bg"></div>
+<div class="grid-lines"></div>
+
+<div class="page-header">
+    <div>
+        <p class="page-eyebrow">Catalogue</p>
+        <h1 class="page-title">Our <em>products</em></h1>
+        <p class="page-count">@Model.Count product@(Model.Count != 1 ? "s" : "") available</p>
+    </div>
+    @* @if (User.Identity.IsAuthenticated)
+    {
+        <a href="/Product/Create" class="btn-add">
+            <i class="fa fa-plus"></i> Add Product
+        </a>
+    } *@
+</div>
+
+<div class="toolbar">
+    <div class="search-wrap">
+        <i class="fa fa-magnifying-glass"></i>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search products..." />
+    </div>
+    <select class="filter-select" id="sortSelect">
+        <option value="">Sort by</option>
+        <option value="name-asc">Name A–Z</option>
+        <option value="name-desc">Name Z–A</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="stock-asc">Stock: Low first</option>
+    </select>
+    <div class="toolbar-spacer"></div>
+    <div class="view-toggle">
+        <button class="view-btn active" id="gridBtn" onclick="setView('grid')">
+            <i class="fa fa-grip"></i>
+        </button>
+        <button class="view-btn" id="listBtn" onclick="setView('list')">
+            <i class="fa fa-list"></i>
+        </button>
+    </div>
+</div>
+
+<div class="products-wrap">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">📦</div>
+            <h2 class="empty-title">No products yet</h2>
+            <p class="empty-sub">Start by adding your first product to the catalogue.</p>
+            <a href="/Product/Create" class="btn-add" style="display:inline-flex;">
+                <i class="fa fa-plus"></i> Add First Product
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="products-grid" id="productsGrid">
+            @foreach (var item in Model)
+            {
+                <div class="product-card"
+                     data-name="@item.Name.ToLower()"
+                     data-price="@item.Price"
+                     data-stock="@item.Stock">
+
+                    <div class="card-image">
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl" alt="@item.Name" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" />
+                            <div class="card-image-placeholder" style="display:none;">🖼️</div>
+                        }
+                        else
+                        {
+                            <div class="card-image-placeholder">🛍️</div>
+                        }
+                        <div class="card-badges">
+                            @if (item.Stock == 0)
+                            {
+                                <span class="badge badge-out"><i class="fa fa-ban"></i> Out of Stock</span>
+                            }
+                            else if (item.Stock <= 5)
+                            {
+                                <span class="badge badge-low"><i class="fa fa-fire"></i> Low Stock</span>
+                            }
+                        </div>
+                        <div class="card-overlay">
+                            <a href="/Product/Details/@item.Id" class="overlay-btn overlay-btn-view" title="View">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                            @* <a href="/Product/Edit/@item.Id" class="overlay-btn overlay-btn-edit" title="Edit">
+                                <i class="fa fa-pen"></i>
+                            </a>
+                            <a href="/Product/Delete/@item.Id" class="overlay-btn overlay-btn-del" title="Delete" onclick="return confirm('Delete @item.Name?')">
+                                <i class="fa fa-trash"></i>
+                            </a> *@
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="card-category">@(item.Category?.Name ?? "Uncategorized")</div>
+                        <h3 class="card-name">@item.Name</h3>
+                        <p class="card-desc">@item.Description</p>
+                        <div class="card-footer">
+                            <div>
+                                <div class="card-price">@item.Price.ToString("F2") <span>USD</span></div>
+                                <div class="card-stock @(item.Stock <= 5 && item.Stock > 0 ? "low" : "")">
+                                    @if (item.Stock == 0)
+                                    {
+                                        <span>Out of stock</span>
+                                    }
+                                    else if (item.Stock <= 5)
+                                    {
+
+                                        <span>Only @item.Stock left!</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span>@item.Stock in stock</span>
+                                    }
+                                </div>
+                            </div>
+                            @if (item.Stock > 0)
+                            {
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-productId="@item.Id" class="btn-cart">
+                                    <i class="fa fa-bag-shopping"></i> Add
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="btn-cart out-of-stock"><i class="fa fa-ban"></i> Sold Out</span>
+                            }
+                        </div>
+                        @* <div class="card-actions">
+                            <a href="/Product/Edit/@item.Id" class="btn-edit"><i class="fa fa-pen"></i> Edit</a>
+                            <a href="/Product/Delete/@item.Id" class="btn-delete" onclick="return confirm('Delete @item.Name?')"><i class="fa fa-trash"></i> Delete</a>
+                        </div> *@
+                    </div>
+                </div>
+            }
+        </div>
+        <div id="noResults" style="display:none;" class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h2 class="empty-title">No results found</h2>
+            <p class="empty-sub">Try a different search term.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function setView(mode) {
+            const grid = document.getElementById('productsGrid');
+            const gridBtn = document.getElementById('gridBtn');
+            const listBtn = document.getElementById('listBtn');
+            if (!grid) return;
+            if (mode === 'list') {
+                grid.classList.add('list-view');
+                grid.querySelectorAll('.product-card').forEach(c => c.classList.add('list-view'));
+                listBtn.classList.add('active'); gridBtn.classList.remove('active');
+            } else {
+                grid.classList.remove('list-view');
+                grid.querySelectorAll('.product-card').forEach(c => c.classList.remove('list-view'));
+                gridBtn.classList.add('active'); listBtn.classList.remove('active');
+            }
+        }
+        document.getElementById('searchInput')?.addEventListener('input', function () {
+            const q = this.value.toLowerCase();
+            const cards = document.querySelectorAll('.product-card');
+            let visible = 0;
+            cards.forEach(c => {
+                const match = c.dataset.name.includes(q);
+                c.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+        });
+        document.getElementById('sortSelect')?.addEventListener('change', function () {
+            const grid = document.getElementById('productsGrid');
+            if (!grid || !this.value) return;
+            const cards = Array.from(grid.querySelectorAll('.product-card'));
+            cards.sort((a, b) => {
+                if (this.value === 'name-asc') return a.dataset.name.localeCompare(b.dataset.name);
+                if (this.value === 'name-desc') return b.dataset.name.localeCompare(a.dataset.name);
+                if (this.value === 'price-asc') return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                if (this.value === 'price-desc') return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                if (this.value === 'stock-asc') return parseInt(a.dataset.stock) - parseInt(b.dataset.stock);
+                return 0;
+            });
+            cards.forEach(c => grid.appendChild(c));
+        });
+    </script>
+}

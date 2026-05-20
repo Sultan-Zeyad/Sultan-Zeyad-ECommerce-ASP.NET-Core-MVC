@@ -1,0 +1,40 @@
+﻿@model Shopping.Models.Order
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Order Details #@Model.Id</h2>
+
+<p><strong>User:</strong> @Model.User?.Name</p>
+<p><strong>Date:</strong> @Model.OrderDate</p>
+<p><strong>Total:</strong> @Model.TotalPrice $</p>
+
+<hr />
+
+<h4>Items</h4>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model.OrderItems)
+        {
+            <tr>
+                <td>@item.Product?.Name</td>
+                <td>@item.Product?.Price</td>
+                <td>@item.Quantity</td>
+                <td>@(item.Product.Price* item.Quantity)</td>
+            </tr>
+        }
+    </tbody>
+
+</table>

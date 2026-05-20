@@ -1,0 +1,592 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+@section Styles {
+    <style>
+        .hero-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: #0d0d0d;
+        }
+
+            .hero-bg::before {
+                content: '';
+                position: absolute;
+                top: -10%;
+                left: -10%;
+                width: 60vw;
+                height: 60vw;
+                background: radial-gradient(ellipse, rgba(201,169,110,0.07) 0%, transparent 65%);
+                animation: bgPulse 10s ease-in-out infinite alternate;
+            }
+
+            .hero-bg::after {
+                content: '';
+                position: absolute;
+                bottom: -20%;
+                right: -10%;
+                width: 50vw;
+                height: 50vw;
+                background: radial-gradient(ellipse, rgba(106,191,133,0.04) 0%, transparent 65%);
+                animation: bgPulse 13s ease-in-out infinite alternate-reverse;
+            }
+
+        @@keyframes bgPulse {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.2);
+            }
+        }
+
+        .grid-lines {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: linear-gradient(rgba(201,169,110,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(201,169,110,0.025) 1px, transparent 1px);
+            background-size: 70px 70px;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 28px;
+            animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+            .hero-eyebrow::before {
+                content: '';
+                width: 32px;
+                height: 1px;
+                background: var(--gold);
+            }
+
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(60px, 8vw, 110px);
+            font-weight: 300;
+            line-height: 1.0;
+            color: var(--text);
+            margin-bottom: 28px;
+            max-width: 800px;
+            animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.1s both;
+        }
+
+            .hero-title em {
+                font-style: italic;
+                color: var(--gold);
+            }
+
+        .hero-sub {
+            font-size: 17px;
+            font-weight: 300;
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 480px;
+            margin-bottom: 48px;
+            animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.3s both;
+        }
+
+        .btn-primary-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 36px;
+            background: linear-gradient(135deg, var(--gold), #a07840);
+            border: none;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0d0d0d;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 24px rgba(201,169,110,0.25);
+        }
+
+            .btn-primary-hero:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 36px rgba(201,169,110,0.4);
+                color: #0d0d0d;
+            }
+
+        .btn-ghost-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 36px;
+            background: transparent;
+            border: 1px solid rgba(201,169,110,0.2);
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+            .btn-ghost-hero:hover {
+                border-color: rgba(201,169,110,0.5);
+                background: rgba(201,169,110,0.06);
+                color: var(--text);
+            }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 36px;
+            left: 80px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.5s both;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, var(--gold));
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        @@keyframes scrollLine {
+            0%, 100% {
+                transform: scaleY(0.5);
+                opacity: 0.4;
+            }
+
+            50% {
+                transform: scaleY(1);
+                opacity: 1;
+            }
+        }
+
+        .hero-stats {
+            position: absolute;
+            right: 80px;
+            bottom: 60px;
+            display: flex;
+            gap: 48px;
+            animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.4s both;
+        }
+
+        .stat-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            font-weight: 300;
+            color: var(--gold-light);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .features-strip {
+            border-top: 1px solid rgba(201,169,110,0.1);
+            border-bottom: 1px solid rgba(201,169,110,0.1);
+            padding: 32px 80px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .feature-icon {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(201,169,110,0.2);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+
+        .feature-text h4 {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .feature-text p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .section {
+            padding: 100px 80px;
+        }
+
+        .section-header {
+            margin-bottom: 60px;
+        }
+
+        .section-eyebrow {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .section-eyebrow::before {
+                content: '';
+                width: 24px;
+                height: 1px;
+                background: var(--gold);
+            }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 4vw, 56px);
+            font-weight: 300;
+            line-height: 1.1;
+            color: var(--text);
+        }
+
+            .section-title em {
+                font-style: italic;
+                color: var(--gold);
+            }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .cat-card {
+            background: var(--dark2);
+            border: 1px solid rgba(201,169,110,0.08);
+            border-radius: 16px;
+            padding: 32px;
+            text-decoration: none;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+            .cat-card:hover {
+                border-color: rgba(201,169,110,0.25);
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            }
+
+        .cat-icon {
+            font-size: 28px;
+        }
+
+        .cat-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 400;
+            color: var(--text);
+        }
+
+        .cat-count {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .cat-arrow {
+            margin-top: auto;
+            font-size: 13px;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .why-visual {
+            aspect-ratio: 1;
+            background: var(--dark2);
+            border: 1px solid rgba(201,169,110,0.1);
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            font-size: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .why-points {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .why-point {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .why-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 42px;
+            font-weight: 300;
+            color: rgba(201,169,110,0.2);
+            line-height: 1;
+            flex-shrink: 0;
+            width: 48px;
+        }
+
+        .why-point h4 {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .why-point p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .cta-banner {
+            margin: 0 80px 100px;
+            background: linear-gradient(135deg, var(--dark2), var(--dark3));
+            border: 1px solid rgba(201,169,110,0.15);
+            border-radius: 24px;
+            padding: 64px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .cta-banner::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                right: -10%;
+                width: 60%;
+                height: 200%;
+                background: radial-gradient(ellipse, rgba(201,169,110,0.06), transparent 70%);
+            }
+
+        .cta-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(28px, 3vw, 44px);
+            font-weight: 300;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+            .cta-title em {
+                font-style: italic;
+                color: var(--gold);
+            }
+
+        .cta-sub {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        @@media (max-width: 1024px) {
+            .hero, .section {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+
+            .features-strip {
+                padding: 24px 40px;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-stats {
+                right: 40px;
+            }
+
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .why-visual {
+                display: none;
+            }
+
+            .cta-banner {
+                margin: 0 40px 80px;
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 640px) {
+            .hero {
+                padding: 0 24px;
+            }
+
+            .hero-stats {
+                display: none;
+            }
+
+            .features-strip {
+                grid-template-columns: 1fr;
+                padding: 24px;
+            }
+
+            .section {
+                padding: 60px 24px;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-banner {
+                margin: 0 24px 60px;
+                padding: 36px 24px;
+            }
+        }
+    </style>
+}
+
+<div class="hero-bg"></div>
+<div class="grid-lines"></div>
+
+<section class="hero">
+    <p class="hero-eyebrow">Premium Shopping Experience</p>
+    <h1 class="hero-title">Discover<br><em>extraordinary</em><br>products.</h1>
+    <p class="hero-sub">Curated collections of the finest products, delivered with elegance and care to your doorstep.</p>
+    <div class="hero-actions">
+        <a href="/Product" class="btn-primary-hero"><i class="fa fa-arrow-right"></i> Shop Now</a>
+        <a href="/Category" class="btn-ghost-hero">Browse Categories</a>
+    </div>
+    <div class="scroll-hint"><div class="scroll-line"></div> Scroll</div>
+    <div class="hero-stats">
+        <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Products</div></div>
+        <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Categories</div></div>
+        <div class="stat"><div class="stat-num">10k+</div><div class="stat-label">Customers</div></div>
+    </div>
+</section>
+
+<div class="features-strip">
+    <div class="feature-item"><div class="feature-icon"><i class="fa fa-truck-fast"></i></div><div class="feature-text"><h4>Fast Delivery</h4><p>Same-day shipping available</p></div></div>
+    <div class="feature-item"><div class="feature-icon"><i class="fa fa-shield-halved"></i></div><div class="feature-text"><h4>Secure Payments</h4><p>256-bit SSL encryption</p></div></div>
+    <div class="feature-item"><div class="feature-icon"><i class="fa fa-rotate-left"></i></div><div class="feature-text"><h4>Easy Returns</h4><p>30-day hassle-free returns</p></div></div>
+    <div class="feature-item"><div class="feature-icon"><i class="fa fa-headset"></i></div><div class="feature-text"><h4>24/7 Support</h4><p>Always here to help</p></div></div>
+</div>
+
+<section class="section">
+    <div class="section-header">
+        <p class="section-eyebrow">Browse</p>
+        <h2 class="section-title">Shop by <em>category</em></h2>
+    </div>
+    <div class="categories-grid">
+        <a href="/Product?category=electronics" class="cat-card"><div class="cat-icon">⚡</div><div class="cat-name">Electronics</div><div class="cat-count">120+ products</div><div class="cat-arrow">Explore <i class="fa fa-arrow-right"></i></div></a>
+        <a href="/Product?category=fashion" class="cat-card"><div class="cat-icon">👗</div><div class="cat-name">Fashion</div><div class="cat-count">85+ products</div><div class="cat-arrow">Explore <i class="fa fa-arrow-right"></i></div></a>
+        <a href="/Product?category=home" class="cat-card"><div class="cat-icon">🏠</div><div class="cat-name">Home & Living</div><div class="cat-count">60+ products</div><div class="cat-arrow">Explore <i class="fa fa-arrow-right"></i></div></a>
+        <a href="/Product?category=sports" class="cat-card"><div class="cat-icon">⚽</div><div class="cat-name">Sports</div><div class="cat-count">45+ products</div><div class="cat-arrow">Explore <i class="fa fa-arrow-right"></i></div></a>
+        <a href="/Product?category=books" class="cat-card"><div class="cat-icon">📚</div><div class="cat-name">Books</div><div class="cat-count">200+ products</div><div class="cat-arrow">Explore <i class="fa fa-arrow-right"></i></div></a>
+        <a href="/Category" class="cat-card" style="border-style:dashed;justify-content:center;align-items:center;text-align:center;"><div class="cat-icon">✦</div><div class="cat-name" style="color:var(--gold);">View All</div><div class="cat-count">All categories</div></a>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0;">
+    <div class="why-grid">
+        <div class="why-visual">🛍️</div>
+        <div>
+            <div class="section-header">
+                <p class="section-eyebrow">Why MyShop</p>
+                <h2 class="section-title">Shopping <em>reimagined</em></h2>
+            </div>
+            <div class="why-points">
+                <div class="why-point"><div class="why-num">01</div><div><h4>Curated Selection</h4><p>Every product is hand-picked and quality-verified by our expert team before it reaches you.</p></div></div>
+                <div class="why-point"><div class="why-num">02</div><div><h4>Transparent Pricing</h4><p>No hidden fees. What you see is what you pay — always fair, always honest.</p></div></div>
+                <div class="why-point"><div class="why-num">03</div><div><h4>Loyalty Rewards</h4><p>Every purchase earns you points redeemable for exclusive discounts and early access.</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (!User.Identity.IsAuthenticated)
+{
+    <div class="cta-banner">
+        <div>
+            <h2 class="cta-title">Ready to start<br><em>shopping?</em></h2>
+            <p class="cta-sub">Create a free account and unlock exclusive member deals.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-shrink:0;position:relative;z-index:1;">
+            <a href="/Account/Register" class="btn-primary-hero">Create Account</a>
+            <a href="/Account/Login" class="btn-ghost-hero">Sign In</a>
+        </div>
+    </div>
+}

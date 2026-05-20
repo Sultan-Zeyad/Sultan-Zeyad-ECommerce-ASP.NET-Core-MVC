@@ -1,0 +1,298 @@
+﻿@* @model Shopping.Models.Product
+
+<div class="container mt-5">
+
+    <div class="row">
+
+        <!-- IMAGE -->
+        <div class="col-md-6">
+            <img src="@Model.ImageUrl"
+                 class="img-fluid rounded shadow"
+                 style="max-height:400px; object-fit:cover;" />
+        </div>
+
+        <!-- INFO -->
+        <div class="col-md-6">
+
+            <h2 class="fw-bold">@Model.Name</h2>
+
+            <h4 class="text-success">@Model.Price $</h4>
+
+            <p class="text-muted mt-3">
+                @Model.Description
+            </p>
+
+            <hr />
+
+            <a asp-controller="Cart"
+               asp-action="AddToCart"
+               asp-route-productId="@Model.Id"
+               class="btn btn-success btn-lg w-100">
+                🛒 Add to Cart
+            </a>
+
+        </div>
+
+    </div>
+
+</div> *@
+
+
+
+
+
+
+
+
+
+
+@model Product
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+@section Styles {
+
+    <style>
+
+        .details-page {
+            min-height: 100vh;
+            background: #0d0d0d;
+            padding: 80px;
+            color: #f5f1ea;
+        }
+
+        .details-container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .details-card {
+            background: #151515;
+            border: 1px solid rgba(201,169,110,0.12);
+            border-radius: 24px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .details-image {
+            background: #111;
+            min-height: 600px;
+            overflow: hidden;
+        }
+
+            .details-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform .5s;
+            }
+
+            .details-image:hover img {
+                transform: scale(1.05);
+            }
+
+        .details-content {
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .details-category {
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #c9a96e;
+            margin-bottom: 15px;
+        }
+
+        .details-title {
+            font-size: 58px;
+            font-family: 'Cormorant Garamond', serif;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .details-price {
+            font-size: 40px;
+            color: #c9a96e;
+            margin-bottom: 25px;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .details-description {
+            color: #aaa;
+            line-height: 1.9;
+            font-size: 15px;
+            margin-bottom: 35px;
+        }
+
+        .details-stock {
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .in-stock {
+            color: #57d68d;
+        }
+
+        .low-stock {
+            color: #ffb347;
+        }
+
+        .out-stock {
+            color: #ff6b6b;
+        }
+
+        .details-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-cart {
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #c9a96e, #9c7337);
+            color: #111;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+            .btn-cart:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(201,169,110,.3);
+                color: black;
+            }
+
+        .btn-back {
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: 1px solid rgba(201,169,110,.2);
+            background: transparent;
+            color: #ddd;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+            .btn-back:hover {
+                border-color: #c9a96e;
+                color: #c9a96e;
+            }
+
+        @@media(max-width: 992px) {
+
+            .details-card {
+                grid-template-columns: 1fr;
+            }
+
+            .details-image {
+                min-height: 400px;
+            }
+
+            .details-content {
+                padding: 40px;
+            }
+
+            .details-title {
+                font-size: 42px;
+            }
+        }
+
+    </style>
+
+}
+
+<div class="details-page">
+
+    <div class="details-container">
+
+        <div class="details-card">
+
+            <div class="details-image">
+
+                <img src="@Model.ImageUrl" />
+
+            </div>
+
+            <div class="details-content">
+
+                <div class="details-category">
+                    @(Model.Category?.Name ?? "CATEGORY")
+                </div>
+
+                <h1 class="details-title">
+                    Product: 
+                    @Model.Name
+                </h1>
+
+                <div class="details-price">
+                    Price: 
+                    $@Model.Price
+                </div>
+
+                <p class="details-description">
+                    Description: 
+                    @Model.Description
+                </p>
+
+                <div class="details-stock">
+
+                    @if (Model.Stock > 5)
+                    {
+                        <span class="in-stock">
+                            ✔ In Stock (@Model.Stock available)
+                        </span>
+                    }
+                    else if (Model.Stock > 0)
+                    {
+                        <span class="low-stock">
+                            ⚠ Only @Model.Stock left
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="out-stock">
+                            ✖ Out of Stock
+                        </span>
+                    }
+
+                </div>
+
+                <div class="details-actions">
+
+                    @if (Model.Stock > 0)
+                    {
+                        <a asp-controller="Cart"
+                           asp-action="AddToCart"
+                           asp-route-productId="@Model.Id"
+                           class="btn-cart">
+
+                            🛒 Add To Cart
+
+                        </a>
+                    }
+
+                    <a asp-controller="Product"
+                       asp-action="Index"
+                       class="btn-back">
+
+                        ← Back
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

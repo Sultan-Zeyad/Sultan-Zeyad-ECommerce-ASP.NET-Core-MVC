@@ -1,0 +1,54 @@
+﻿@model List<Shopping.Models.Product>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Products Management</h2>
+
+<a class="btn btn-success mb-3"
+   asp-area="Admin"
+   asp-controller="Products"
+   asp-action="Create">
+    + Add Product
+</a>
+
+<table class="table table-dark table-striped">
+
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Price</td>
+                <td>@item.Category?.Name</td>
+
+                <td>
+                    <a class="btn btn-warning btn-sm"
+                       asp-area="Admin"
+                       asp-action="Edit"
+                       asp-route-id="@item.Id">
+                        Edit
+                    </a>
+
+                    <a class="btn btn-danger btn-sm"
+                       asp-area="Admin"
+                       asp-action="Delete"
+                       asp-route-id="@item.Id">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>

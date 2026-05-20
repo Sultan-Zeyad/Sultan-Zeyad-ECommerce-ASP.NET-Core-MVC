@@ -1,0 +1,43 @@
+﻿@model List<Shopping.Models.Order>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Orders Management 🛒</h2>
+
+<table class="table table-dark table-striped mt-3">
+
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>User</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>@order.Id</td>
+                <td>@order.User?.Name</td>
+                <td>@order.OrderDate</td>
+                <td>@order.TotalPrice $</td>
+
+                <td>
+                    <a class="btn btn-info btn-sm"
+                       asp-area="Admin"
+                       asp-controller="Orders"
+                       asp-action="Details"
+                       asp-route-id="@order.Id">
+                        View
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>

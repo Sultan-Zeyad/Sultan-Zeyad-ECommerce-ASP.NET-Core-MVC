@@ -1,0 +1,522 @@
+﻿@* @model Shopping.Models.Cart
+
+<h2>🛒 My Cart</h2>
+<div class="d-flex justify-content-end mb-3 ">
+
+    <a asp-controller="Cart"
+       asp-action="Checkout"
+       class="btn btn-success px-4">
+        Proceed to Checkout →
+    </a>
+
+</div>
+<table class="table table-bordered">
+
+    <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Total</th>
+        <th>Actions</th>
+    </tr>
+
+       @if (Model.CartItems != null && Model.CartItems.Any())
+        {
+        @foreach (var item in Model.CartItems)
+        {
+            <tr>
+                <td>@item.Product.Name</td>
+                <td>@item.Product.Price</td>
+                <td>@item.Quantity</td>
+                <td>@(item.Product.Price* item.Quantity)</td>
+
+                <td>
+
+                    <a asp-action="Increase" asp-route-id="@item.Id"
+                       class="btn btn-sm btn-success">+</a>
+
+                    <a asp-action="Decrease" asp-route-id="@item.Id"
+                       class="btn btn-sm btn-warning">-</a>
+
+                    <a asp-action="Remove" asp-route-id="@item.Id"
+                       class="btn btn-sm btn-danger">Remove</a>
+
+                </td>
+            </tr>
+        }
+        }
+        else
+        {
+            <h3>Your cart is empty</h3>
+        }
+
+
+</table> *@
+
+@model Shopping.Models.Cart
+
+@{
+    ViewData["Title"] = "My Cart";
+}
+
+@section Styles {
+
+    <style>
+
+        .cart-page {
+            min-height: 100vh;
+            background: #0d0d0d;
+            padding: 80px;
+            color: #f5f1ea;
+        }
+
+        .cart-container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .cart-title {
+            font-size: 55px;
+            font-family: 'Cormorant Garamond', serif;
+            margin-bottom: 50px;
+            color: white;
+        }
+
+        .cart-wrapper {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .cart-items {
+            background: #151515;
+            border: 1px solid rgba(201,169,110,.1);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 25px;
+            padding: 25px;
+            border-bottom: 1px solid rgba(201,169,110,.08);
+            align-items: center;
+        }
+
+            .cart-item:last-child {
+                border-bottom: none;
+            }
+
+        .cart-image {
+            width: 140px;
+            height: 140px;
+            border-radius: 18px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #111;
+        }
+
+            .cart-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .cart-info {
+            flex: 1;
+        }
+
+        .cart-category {
+            color: #c9a96e;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .cart-name {
+            font-size: 30px;
+            font-family: 'Cormorant Garamond', serif;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .cart-price {
+            color: #c9a96e;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .cart-qty {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .remove-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.2);
+            color: #ff6b6b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+            .remove-btn:hover {
+                background: #ff6b6b;
+                color: white;
+            }
+
+        .summary-card {
+            background: #151515;
+            border: 1px solid rgba(201,169,110,.1);
+            border-radius: 24px;
+            padding: 35px;
+            position: sticky;
+            top: 30px;
+        }
+
+        .summary-title {
+            font-size: 32px;
+            margin-bottom: 30px;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            color: #bbb;
+        }
+
+        .summary-total {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(201,169,110,.1);
+            display: flex;
+            justify-content: space-between;
+            font-size: 26px;
+            color: #c9a96e;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            margin-top: 30px;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg,#c9a96e,#9c7337);
+            color: #111;
+            font-weight: 700;
+            font-size: 15px;
+            transition: .3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .checkout-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 30px rgba(201,169,110,.25);
+                color: black;
+            }
+
+        .empty-cart {
+            text-align: center;
+            padding: 120px 20px;
+        }
+
+            .empty-cart h2 {
+                font-size: 48px;
+                margin-bottom: 20px;
+                font-family: 'Cormorant Garamond', serif;
+            }
+
+            .empty-cart p {
+                color: #999;
+                margin-bottom: 30px;
+            }
+
+        .shop-btn {
+            padding: 14px 30px;
+            border-radius: 12px;
+            background: linear-gradient(135deg,#c9a96e,#9c7337);
+            color: #111;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+
+        @@media(max-width:992px) {
+
+            .cart-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-page {
+                padding: 40px 20px;
+            }
+
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .cart-image {
+                width: 100%;
+                height: 250px;
+            }
+        }
+
+        .cart-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .qty-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 600;
+            transition: 0.3s;
+            border: 1px solid rgba(201,169,110,.15);
+            background: #1b1b1b;
+            color: #c9a96e;
+        }
+
+            .qty-btn:hover {
+                background: #c9a96e;
+                color: #111;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(201,169,110,.25);
+            }
+
+        .remove-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.2);
+            color: #ff6b6b;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+            .remove-btn:hover {
+                background: #ff6b6b;
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(255,107,107,.25);
+            }
+
+        .cart-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #1b1b1b;
+            border: 1px solid rgba(201,169,110,.15);
+            color: #c9a96e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 22px;
+            transition: .3s;
+        }
+
+            .qty-btn:hover {
+                background: #c9a96e;
+                color: black;
+                transform: translateY(-2px);
+            }
+
+        .qty-number {
+            min-width: 35px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .remove-btn {
+            margin-left: 10px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.2);
+            color: #ff6b6b;
+            transition: .3s;
+        }
+
+            .remove-btn:hover {
+                background: #ff6b6b;
+                color: white;
+            }
+    </style>
+
+}
+
+<div class="cart-page">
+
+    <div class="cart-container">
+
+        <h1 class="cart-title">
+            My Cart
+        </h1>
+
+        @if (Model == null || !Model.CartItems.Any())
+        {
+            <div class="empty-cart">
+
+                <h2>
+                    Your cart is empty 🛒
+                </h2>
+
+                <p>
+                    Add some amazing products to continue shopping.
+                </p>
+
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   class="shop-btn">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+        }
+        else
+        {
+
+            var total = Model.CartItems.Sum(x => x.Product.Price * x.Quantity);
+
+            <div class="cart-wrapper">
+
+                <div class="cart-items">
+
+                    @foreach (var item in Model.CartItems)
+                    {
+
+                        <div class="cart-item">
+
+                            <div class="cart-image">
+
+                                <img src="@item.Product.ImageUrl" />
+
+                            </div>
+
+                            <div class="cart-info">
+
+                                <div class="cart-category">
+                                    @(item.Product.Category?.Name ?? "CATEGORY")
+                                </div>
+
+                                <div class="cart-name">
+                                    @item.Product.Name
+                                </div>
+
+                                <div class="cart-price">
+                                    $@item.Product.Price
+                                </div>
+
+                                <div class="cart-actions">
+
+                                    <a asp-action="Decrease"
+                                       asp-route-id="@item.Id"
+                                       class="qty-btn">
+
+                                        −
+
+                                    </a>
+
+                                    <span class="qty-number">
+                                        @item.Quantity
+                                    </span>
+
+                                    <a asp-action="Increase"
+                                       asp-route-id="@item.Id"
+                                       class="qty-btn">
+
+                                        +
+
+                                    </a>
+
+                                    <a asp-action="Remove"
+                                       asp-route-id="@item.Id"
+                                       class="remove-btn">
+
+                                        Remove
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    }
+
+                </div>
+
+                <div class="summary-card">
+
+                    <h2 class="summary-title">
+                        Order Summary
+                    </h2>
+
+                    <div class="summary-row">
+                        <span>Items</span>
+                        <span>@Model.CartItems.Count</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>$@total</span>
+                    </div>
+
+                    <a asp-controller="Cart"
+                       asp-action="Checkout"
+                       class="checkout-btn">
+
+                        Proceed To Checkout
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        }
+
+    </div>
+
+</div>

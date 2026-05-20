@@ -1,0 +1,392 @@
+﻿@* @{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #1e1e2f;
+            color: white;
+            position: fixed;
+            padding-top: 20px;
+        }
+
+            .sidebar a {
+                display: block;
+                color: white;
+                padding: 12px 20px;
+                text-decoration: none;
+            }
+
+                .sidebar a:hover {
+                    background: #343a40;
+                }
+
+        /* Content */
+        .content {
+            margin-left: 250px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: #fff;
+            padding: 10px 20px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h4 class="text-center">🧑‍💼 Admin</h4>
+
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">🏠 Dashboard</a>
+        <a asp-area="Admin" asp-controller="Products" asp-action="Index">📦 Products</a>
+        <a asp-area="Admin" asp-controller="Categories" asp-action="Index">📂 Categories</a>
+        <a asp-area="Admin" asp-controller="Orders" asp-action="Index">🛒 Orders</a>
+
+        <hr />
+
+        <form asp-controller="Account"
+              asp-action="Logout"
+              asp-area=""
+              method="post">
+
+            <button type="submit"
+                    class="btn btn-danger w-100 mt-2">
+
+                🚪 Logout
+
+            </button>
+
+        </form>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <div class="topbar">
+            <h5>Welcome Admin 👋</h5>
+        </div>
+
+        @RenderBody()
+
+    </div>
+    @RenderSection("Scripts", required: false)
+</body>
+</html> *@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <title>Admin Panel</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins',sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+        }
+
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 280px;
+            background: #111827;
+            color: white;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            overflow: auto;
+        }
+
+        .sidebar-logo {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-align: center;
+            color: #fff;
+        }
+
+            .sidebar-logo span {
+                color: #4f46e5;
+            }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: #cbd5e1;
+            transition: .3s;
+            font-size: 15px;
+        }
+
+            .sidebar-link:hover {
+                background: #4f46e5;
+                color: white;
+                transform: translateX(4px);
+            }
+
+            .sidebar-link i {
+                width: 20px;
+            }
+
+        /* MAIN */
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 35px;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.05);
+        }
+
+        .topbar-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #4f46e5;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            background: #ef4444;
+            color: white;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+            .logout-btn:hover {
+                background: #dc2626;
+                color: white;
+            }
+
+        /* PAGE CONTENT */
+
+        .page-content {
+            background: white;
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.05);
+        }
+
+        @@media(max-width:992px) {
+
+            .sidebar {
+                width: 90px;
+                padding: 25px 10px;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-link span {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 90px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="admin-wrapper">
+
+        <!-- SIDEBAR -->
+
+        <div class="sidebar">
+
+            <div class="sidebar-logo">
+                Admin<span>Panel</span>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="sidebar-link">
+
+                    <i class="fa fa-chart-line"></i>
+                    <span>Dashboard</span>
+
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Products"
+                   asp-action="Index"
+                   class="sidebar-link">
+
+                    <i class="fa fa-box"></i>
+                    <span>Products</span>
+
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Categories"
+                   asp-action="Index"
+                   class="sidebar-link">
+
+                    <i class="fa fa-layer-group"></i>
+                    <span>Categories</span>
+
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Orders"
+                   asp-action="Index"
+                   class="sidebar-link">
+
+                    <i class="fa fa-cart-shopping"></i>
+                    <span>Orders</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- MAIN -->
+
+        <div class="main-content">
+
+            <div class="topbar">
+
+                <div class="topbar-title">
+                    Admin Dashboard
+                </div>
+
+                <div class="admin-user">
+
+                    <div class="admin-avatar">
+                        A
+                    </div>
+
+                    @* <a asp-controller="Account"
+                       asp-action="Logout"
+                       class="logout-btn">
+
+                        Logout
+
+                    </a> *@
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          asp-area=""
+                          method="post">
+
+                        <button type="submit"
+                                class="btn btn-danger w-100 mt-2">
+
+                            🚪 Logout
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <div class="page-content">
+
+                @RenderBody()
+
+            </div>
+
+        </div>
+
+    </div>
+    @RenderSection("Scripts", required: false)
+</body>
+
+</html>

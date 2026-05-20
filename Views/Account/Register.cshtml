@@ -1,0 +1,580 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account – MyShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --gold: #c9a96e;
+            --gold-light: #e8d5b0;
+            --dark: #0d0d0d;
+            --dark2: #161616;
+            --dark3: #1f1f1f;
+            --text: #f0ece4;
+            --muted: #7a7062;
+            --error: #e07070;
+            --success: #6abf85;
+        }
+
+        html, body {
+            min-height: 100%;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+        }
+
+        .bg {
+            position: fixed;
+            inset: 0;
+            background: var(--dark);
+            overflow: hidden;
+            z-index: 0;
+        }
+
+            .bg::before {
+                content: '';
+                position: absolute;
+                top: -20%;
+                right: -10%;
+                width: 60vw;
+                height: 60vw;
+                background: radial-gradient(ellipse, rgba(201,169,110,0.07) 0%, transparent 70%);
+                animation: pulse 9s ease-in-out infinite alternate;
+            }
+
+            .bg::after {
+                content: '';
+                position: absolute;
+                bottom: -30%;
+                left: -15%;
+                width: 55vw;
+                height: 55vw;
+                background: radial-gradient(ellipse, rgba(106,191,133,0.04) 0%, transparent 70%);
+                animation: pulse 11s ease-in-out infinite alternate-reverse;
+            }
+
+        @@keyframes pulse {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.12);
+            }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: linear-gradient(rgba(201,169,110,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(201,169,110,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        .panel-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 70px;
+            border-right: 1px solid rgba(201,169,110,0.12);
+            animation: slideIn 0.9s cubic-bezier(0.22,1,0.36,1) both;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        @@keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 60px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--gold), #a07840);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .brand-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold-light);
+        }
+
+        .heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(38px, 3.5vw, 56px);
+            font-weight: 300;
+            line-height: 1.1;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+            .heading em {
+                font-style: italic;
+                color: var(--gold);
+            }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 300;
+            margin-bottom: 50px;
+            line-height: 1.6;
+            max-width: 340px;
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .step-line {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .step-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+            .step-dot.active {
+                background: var(--gold);
+                color: #0d0d0d;
+            }
+
+            .step-dot.pending {
+                background: transparent;
+                border: 1px solid rgba(201,169,110,0.2);
+                color: var(--muted);
+            }
+
+        .step-connector {
+            width: 1px;
+            height: 28px;
+            background: rgba(201,169,110,0.15);
+            margin: 4px 0;
+        }
+
+        .step-info {
+            padding-top: 4px;
+            padding-bottom: 28px;
+        }
+
+            .step-info h4 {
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--text);
+                margin-bottom: 3px;
+            }
+
+            .step-info p {
+                font-size: 12px;
+                color: var(--muted);
+            }
+
+        .panel-right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 70px;
+            animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.15s both;
+        }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-box {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .form-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+
+        .form-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 38px;
+        }
+
+            .form-sub a {
+                color: var(--gold);
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+        .validation-summary {
+            background: rgba(224,112,112,0.08);
+            border: 1px solid rgba(224,112,112,0.25);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--error);
+        }
+
+            .validation-summary ul {
+                padding-left: 16px;
+            }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+            .input-group label {
+                display: block;
+                font-size: 11px;
+                font-weight: 500;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin-bottom: 8px;
+            }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+            .input-wrap i.fa {
+                position: absolute;
+                left: 16px;
+                font-size: 14px;
+                color: var(--muted);
+                transition: color 0.3s;
+                pointer-events: none;
+            }
+
+            .input-wrap input {
+                width: 100%;
+                background: var(--dark2);
+                border: 1px solid rgba(201,169,110,0.15);
+                border-radius: 12px;
+                padding: 15px 16px 15px 46px;
+                font-family: 'DM Sans', sans-serif;
+                font-size: 14px;
+                color: var(--text);
+                outline: none;
+                transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+            }
+
+                .input-wrap input:-webkit-autofill {
+                    -webkit-box-shadow: 0 0 0 30px #161616 inset !important;
+                    -webkit-text-fill-color: #f0ece4 !important;
+                }
+
+                .input-wrap input::placeholder {
+                    color: rgba(122,112,98,0.6);
+                }
+
+                .input-wrap input:focus {
+                    border-color: rgba(201,169,110,0.5);
+                    background: var(--dark3);
+                    box-shadow: 0 0 0 3px rgba(201,169,110,0.06);
+                }
+
+                    .input-wrap input:focus ~ i.fa {
+                        color: var(--gold);
+                    }
+
+        .toggle-pass {
+            position: absolute;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 14px;
+            transition: color 0.2s;
+            padding: 4px;
+        }
+
+            .toggle-pass:hover {
+                color: var(--gold);
+            }
+
+        .field-error {
+            font-size: 12px;
+            color: var(--error);
+            margin-top: 5px;
+            padding-left: 4px;
+            display: block;
+        }
+
+        .strength-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+            .strength-bar span {
+                flex: 1;
+                height: 3px;
+                border-radius: 2px;
+                background: rgba(201,169,110,0.1);
+                transition: background 0.3s;
+            }
+
+        .strength-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--gold) 0%, #a07840 100%);
+            border: none;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #0d0d0d;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(201,169,110,0.2);
+        }
+
+            .btn-submit:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 30px rgba(201,169,110,0.35);
+            }
+
+            .btn-submit:active {
+                transform: translateY(0);
+            }
+
+        .bottom-link {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+            .bottom-link a {
+                color: var(--gold);
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+        .section-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(201,169,110,0.4);
+            margin-bottom: 20px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .section-label::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: rgba(201,169,110,0.1);
+            }
+
+        @@media (max-width: 900px) {
+            .page {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-left {
+                display: none;
+            }
+
+            .panel-right {
+                padding: 40px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="page">
+        <div class="panel-left">
+            <div class="brand">
+                <div class="brand-icon">🛒</div>
+                <span class="brand-name">MyShop</span>
+            </div>
+            <h1 class="heading">Join the<br><em>elite</em><br>community.</h1>
+            <p class="subtitle">Create your account and unlock access to exclusive products, early launches, and member-only offers.</p>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-line">
+                        <div class="step-dot active">01</div>
+                        <div class="step-connector"></div>
+                    </div>
+                    <div class="step-info">
+                        <h4>Create Account</h4>
+                        <p>Fill in your details to get started</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-line">
+                        <div class="step-dot pending">02</div>
+                        <div class="step-connector"></div>
+                    </div>
+                    <div class="step-info">
+                        <h4>Verify Email</h4>
+                        <p>Confirm your email address</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-line">
+                        <div class="step-dot pending">03</div>
+                    </div>
+                    <div class="step-info">
+                        <h4>Start Shopping</h4>
+                        <p>Explore thousands of products</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-right">
+            <div class="form-box">
+                <h2 class="form-title">Create account</h2>
+                <p class="form-sub">Already a member? <a href="/Account/Login">Sign in</a></p>
+                <div asp-validation-summary="All" class="validation-summary"></div>
+                <form asp-action="Register" method="post" novalidate>
+                    <p class="section-label">Account Info</p>
+                    <div class="input-group">
+                        <label for="Email">Email Address</label>
+                        <div class="input-wrap">
+                            <i class="fa fa-envelope"></i>
+                            <input asp-for="Email" id="Email" type="email" placeholder="you@example.com" autocomplete="email" />
+                        </div>
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+                    <p class="section-label">Security</p>
+                    <div class="input-group">
+                        <label for="Password">Password</label>
+                        <div class="input-wrap">
+                            <i class="fa fa-lock"></i>
+                            <input asp-for="Password" id="Password" type="password" placeholder="Min. 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)" />
+                            <button type="button" class="toggle-pass" onclick="togglePass('Password',this)"><i class="fa fa-eye"></i></button>
+                        </div>
+                        <div class="strength-bar">
+                            <span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span>
+                        </div>
+                        <div class="strength-label" id="strength-label"></div>
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+                    <div class="input-group">
+                        <label for="ConfirmPassword">Confirm Password</label>
+                        <div class="input-wrap">
+                            <i class="fa fa-lock"></i>
+                            <input asp-for="ConfirmPassword" id="ConfirmPassword" type="password" placeholder="Repeat password" autocomplete="new-password" />
+                            <button type="button" class="toggle-pass" onclick="togglePass('ConfirmPassword',this)"><i class="fa fa-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                    </div>
+                    <button type="submit" class="btn-submit">Create Account</button>
+                </form>
+                <p class="bottom-link">Already have an account? <a href="/Account/Login">← Sign in</a></p>
+            </div>
+        </div>
+    </div>
+    <script>
+        function togglePass(id,btn){var i=document.getElementById(id),ic=btn.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fa fa-eye-slash';}else{i.type='password';ic.className='fa fa-eye';}}
+        function checkStrength(v){
+            var bars=[document.getElementById('s1'),document.getElementById('s2'),document.getElementById('s3'),document.getElementById('s4')];
+            var lbl=document.getElementById('strength-label');
+            var score=0;
+            if(v.length>=6)score++;
+            if(v.length>=10)score++;
+            if(/[A-Z]/.test(v)&&/[0-9]/.test(v))score++;
+            if(/[^A-Za-z0-9]/.test(v))score++;
+            var colors=['#e07070','#e0a870','#c9a96e','#6abf85'];
+            var labels=['Weak','Fair','Good','Strong'];
+            bars.forEach(function(b,i){b.style.background=i<score?colors[score-1]:'rgba(201,169,110,0.1)';});
+            lbl.textContent=score>0?labels[score-1]:'';
+            lbl.style.color=score>0?colors[score-1]:'';
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>
